@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 620" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="left" x1="0" x2=".85" y1="0" y2="1">
+      <stop stop-color="#98ffda"/><stop offset=".45" stop-color="#40dece"/><stop offset="1" stop-color="#559bff"/>
+    </linearGradient>
+    <linearGradient id="right" x1=".85" x2=".15" y1="0" y2="1">
+      <stop stop-color="#ffbc86"/><stop offset=".44" stop-color="#ff869d"/><stop offset="1" stop-color="#a791ff"/>
+    </linearGradient>
+    <path id="hemisphere" d="M351 70 C351 23 311 7 277 26 C246 17 213 33 201 58 C167 55 132 82 130 116 C99 129 82 157 88 188 C62 212 60 246 70 268 C49 295 58 331 71 348 C56 379 69 420 96 435 C87 466 105 500 136 510 C144 539 164 558 194 559 C219 598 257 606 288 591 C328 610 356 581 352 540 Q349 502 354 453 Q354 389 350 349 Q346 304 353 246 Q357 188 351 152 Q347 109 351 70Z"/>
+    <clipPath id="side"><use xlink:href="#hemisphere"/></clipPath>
+    <path id="sulci" d="M342 46 C295 20 243 45 239 84 C235 131 292 151 303 110 C311 83 277 73 274 95
+      M240 57 C181 65 145 110 159 150 C165 169 206 173 208 142 Q210 125 194 126
+      M344 124 C331 187 253 192 232 152
+      M142 144 C92 166 100 235 146 245 C179 252 198 214 166 205 Q138 198 135 179
+      M310 166 C335 214 281 254 253 235 C222 214 250 184 269 203
+      M201 188 C230 207 197 254 244 275 C277 290 304 258 337 270
+      M95 259 C63 298 99 345 134 332 C167 320 133 276 118 301
+      M199 264 C157 285 178 340 208 354 C251 375 287 333 255 311 Q234 296 217 314
+      M341 305 C284 306 313 378 278 392 Q249 406 222 391
+      M99 350 C163 319 171 412 132 404 Q115 400 123 382
+      M96 411 C126 457 192 411 204 456 C214 494 165 506 156 468
+      M192 390 C196 434 255 417 254 475 Q253 522 211 525
+      M344 376 C348 421 280 408 291 461 Q296 488 319 481
+      M169 515 C203 563 281 537 276 483
+      M336 505 C304 481 268 541 297 559 Q327 578 334 541
+      M211 549 Q239 588 283 570"/>
+    <g id="cortex" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#hemisphere" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="2.4"/>
+      <g clip-path="url(#side)">
+        <g stroke="currentColor" opacity=".7">
+          <use xlink:href="#sulci" stroke-width="43"/>
+          <use xlink:href="#sulci" stroke="#0b1622" stroke-width="40.5"/>
+          <use xlink:href="#sulci" stroke-width="32"/>
+          <use xlink:href="#sulci" stroke="#0b1622" stroke-width="29"/>
+          <use xlink:href="#sulci" stroke-width="21"/>
+          <use xlink:href="#sulci" stroke="#0b1622" stroke-width="17.5"/>
+          <use xlink:href="#sulci" stroke-width="10"/>
+          <use xlink:href="#sulci" stroke="#0b1622" stroke-width="6"/>
+          <use xlink:href="#sulci" stroke-width="1.5"/>
+        </g>
+      </g>
+    </g>
+    <mask id="ridges" maskUnits="userSpaceOnUse" x="0" y="0" width="370" height="620">
+      <use xlink:href="#cortex" color="white"/>
+    </mask>
+  </defs>
+  <g mask="url(#ridges)"><rect width="360" height="620" fill="url(#left)"/></g>
+  <g transform="translate(720 0) scale(-1 1)" mask="url(#ridges)"><rect width="360" height="620" fill="url(#right)"/></g>
+</svg>

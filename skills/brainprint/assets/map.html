@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<title>Brainprint · Memory map</title>
+<style>
+:root{color-scheme:dark;--ink:#f0f5ff;--sub:#9eafc5;--edge:#233044;--panel:#0e1725;--sea:#69ead0}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#090f1b;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;line-height:1.2;padding:0}
+button:hover{background:#1b293e}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+.icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header,main,.row,.tools,.legend,.brand,.chip{display:flex;align-items:center}
+header{height:76px;border-bottom:1px solid var(--edge);padding:0 clamp(18px,3vw,50px);gap:28px;background:#0b1320;position:relative;z-index:2;justify-content:space-between}
+.brand{font-size:23px;letter-spacing:-.9px;gap:11px;font-weight:680}
+.brand svg{width:36px;height:36px;color:var(--sea)}
+.search{position:relative;width:clamp(220px,34vw,540px);color:var(--sub)}
+.search>.icon{position:absolute;left:14px;top:13px}
+input{color:var(--ink);background:#111e2e;border:1px solid #29364a;border-radius:11px;height:44px;width:100%;padding:0 42px;font-size:14px}
+input::placeholder{color:var(--sub)}
+kbd{position:absolute;top:11px;right:14px;font:13px ui-monospace,monospace;border:1px solid #394656;padding:2px 7px;border-radius:5px}
+input:focus+kbd,input:not(:placeholder-shown)+kbd{display:none}
+#results{position:absolute;top:52px;left:0;width:100%;max-height:50vh;overflow:auto;border-radius:12px;border:1px solid #344255;background:#101c2c;box-shadow:0 16px 50px #03060eab;padding:7px}
+#results p{margin:12px}
+.action,.tools button{border:1px solid #304058;border-radius:9px;padding:11px 16px;font-size:14px;font-weight:550}
+main{align-items:stretch;height:calc(100dvh - 76px);min-height:620px}
+section{display:flex;flex-direction:column;flex:1;min-width:0;position:relative;background:radial-gradient(ellipse at 31% 48%,#0b394233,transparent 55%),radial-gradient(ellipse at 72% 53%,#562d562b,transparent 55%),radial-gradient(#2430497a .85px, transparent 1px) 0 0/22px 22px}
+.row{justify-content:space-between;gap:10px}
+section>.row{padding:clamp(20px,2.7vw,42px) clamp(20px,3vw,50px) 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,2.1vw,32px);letter-spacing:-1px;line-height:1.24;font-weight:610}
+#counts{font-size:14px;color:var(--sub);margin-top:4px}
+.tools{gap:7px}
+.tools button{padding:8px;background:#101c2c}
+.tools button:hover{background:#203049}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden}
+#map{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+#map:active{cursor:grabbing}
+.node{cursor:pointer}
+.node:focus-visible{outline:none}
+.node:focus-visible .core,.node:hover .core{stroke:white;stroke-width:3}
+.legend{gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 15px 26px}
+.legend button{color:#c2cfe2;gap:8px;font-size:13px;padding:9px 12px;border:1px solid transparent;border-radius:20px}
+.legend button[aria-pressed=true]{color:#fff;border-color:var(--tint);background:#152235}
+.dot{display:inline-block;flex-shrink:0;width:9px;height:9px;background:var(--tint);border-radius:50%}
+aside{border-left:1px solid var(--edge);background:var(--panel);width:clamp(350px,31%,500px);padding:clamp(24px,2.6vw,45px);overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:#36475c transparent}
+.chip{color:var(--tint);gap:8px;letter-spacing:.12em;font-size:11px;line-height:1.4;text-transform:uppercase;font-weight:700}
+.paging{display:flex;align-items:center;gap:4px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--sub)}
+.paging button{padding:6px;border-radius:7px}
+#position{margin-right:6px}
+h2{font-size:clamp(24px,2.2vw,34px);font-weight:630;letter-spacing:-1px;line-height:1.15;margin:22px 0 14px}
+#summary{font-size:16px;color:#d6deed;white-space:pre-wrap}
+#detail{margin-top:12px;white-space:pre-wrap;color:var(--sub);font-size:14px}
+#tags{display:flex;gap:6px;flex-wrap:wrap;margin:19px 0 10px}
+#tags button{color:#c2cfe2;background:#1c293c;padding:5px 10px;border-radius:6px;font-size:13px;overflow-wrap:anywhere;max-width:100%}
+#tags button:hover{color:white;background:#283c51}
+#source{color:var(--sub);font-size:13px;margin:14px 0}
+#copy{width:100%;background:var(--sea);color:#092423;border:none;margin:10px 0 0;justify-content:flex-start;padding:13px 16px;font-weight:650}
+#copy:hover{background:#96f4df}
+#tokens{margin-left:auto;color:#235451;font-weight:500;font-size:12px}
+#connections{border-top:1px solid var(--edge);padding-top:23px;margin:28px 0 10px;font-size:15px;letter-spacing:-.2px;font-weight:600}
+#connections span{color:var(--sub);font-weight:400;margin-left:5px}
+.entry{display:flex;width:100%;padding:12px 9px;text-align:left;justify-content:flex-start;gap:12px;line-height:1.35;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+.entry .icon{color:#8b9eb7;width:16px;margin-left:auto}
+#links .entry{padding-left:3px}
+#links p,#empty p{color:var(--sub);font-size:14px}
+#empty{margin:auto;max-width:340px;text-align:center;padding:18px}
+#fallback{width:100%;margin-top:10px}
+@media(max-width:850px){
+  header{gap:12px;height:64px;padding:0 16px}
+  .brand{font-size:20px;gap:7px}.brand svg{width:28px;height:28px}
+  .search{flex:1;width:auto;max-width:380px;min-width:0}
+  #export span,kbd{display:none}#export{padding:10px}
+  #results{position:fixed;top:59px;left:4%;width:92%}
+  input{padding-right:8px}
+  main{height:auto;display:block;min-height:0}
+  section{height:clamp(454px,78vw,680px)}
+  aside{width:100%;border-top:1px solid var(--edge);border-left:none;height:auto;padding:22px max(22px,5vw)}
+  section>.row{padding:20px 20px 0}
+  .legend{gap:3px;padding:6px 5px 15px}
+  .legend button{gap:5px;padding:6px 5px;font-size:12px}
+  .dot{width:8px;height:8px}h2{margin:12px 0}
+}
+@media(max-width:510px){.brand span{display:none}input{font-size:16px}.tools{gap:4px}.tools button{padding:6px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<path id="searchIcon" d="M17 17l5 5M18.5 10.5a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/>
+<path id="nextIcon" d="M9 5l7 7-7 7"/>
+<path id="prevIcon" d="M15 5l-7 7 7 7"/>
+<path id="copyIcon" d="M9 9h12v12H9zM15 5V3H3v12h2"/>
+<path id="fitIcon" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>
+<path id="plusIcon" d="M5 12h14M12 5v14"/>
+<path id="minusIcon" d="M5 12h14"/>
+<path id="saveIcon" d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+</defs>
+</svg>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+<path id="half" d="M16 30V6C16 0 7 3 7 8C3 8 1 14 3 18C0 22 3 28 7 28C8 34 16 35 16 30ZM11 8V14C5 14 5 22 11 22V27"/>
+<use href="#half" transform="translate(36 0) scale(-1 1)"/></svg><span>Brainprint</span></div>
+<div class="search">
+<svg class="icon" viewBox="0 0 24 24"><use href="#searchIcon"/></svg>
+<input id="search" type="search" placeholder="Search memories" aria-label="Search memories" autocomplete="off"><kbd>/</kbd>
+<div id="results" hidden></div>
+</div>
+<button id="export" class="action" title="Save map as SVG" aria-label="Save map as SVG"><svg class="icon" viewBox="0 0 24 24"><use href="#saveIcon"/></svg><span>Save image</span></button>
+</header>
+<main>
+<section aria-label="Memory graph">
+<div class="row">
+<div><h1>Memory map</h1><p id="counts"></p></div>
+<div class="tools">
+<button id="minus" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24"><use href="#minusIcon"/></svg></button>
+<button id="fit" aria-label="Fit to view"><svg class="icon" viewBox="0 0 24 24"><use href="#fitIcon"/></svg></button>
+<button id="plus" aria-label="Zoom in"><svg class="icon" viewBox="0 0 24 24"><use href="#plusIcon"/></svg></button>
+</div>
+</div>
+<div id="stage">
+<svg id="map" viewBox="0 0 840 640" xmlns="http://www.w3.org/2000/svg" aria-label="Brain-shaped graph of linked memories">
+<g id="world">
+<g transform="translate(60 10)" opacity=".61">
+<svg width="720" height="620"><!--BRAIN--></svg>
+</g>
+<g id="edges"></g><g id="nodes"></g><g id="labels"></g>
+</g>
+</svg>
+</div>
+<div class="legend" id="legend" aria-label="Filter by type"></div>
+</section>
+<aside>
+<div id="empty" hidden><h2>No memories yet</h2><p>Save a memory with the remember command, then reopen the map.</p></div>
+<div id="inspect" hidden>
+<div class="row">
+<div class="chip" id="kind"></div>
+<div class="paging"><span id="position"></span>
+<button id="prev" aria-label="Previous memory"><svg class="icon" viewBox="0 0 24 24"><use href="#prevIcon"/></svg></button>
+<button id="next" aria-label="Next memory"><svg class="icon" viewBox="0 0 24 24"><use href="#nextIcon"/></svg></button>
+</div>
+</div>
+<h2 id="title" aria-live="polite"></h2>
+<p id="summary"></p><p id="detail"></p>
+<div id="tags"></div>
+<p id="source"></p>
+<button id="copy" class="action"><svg class="icon" viewBox="0 0 24 24"><use href="#copyIcon"/></svg><span id="copyLabel">Copy summary</span><span id="tokens"></span></button>
+<textarea id="fallback" aria-label="Summary to copy" readonly hidden></textarea>
+<h3 id="connections">Connections <span id="degree"></span></h3>
+<div id="links"></div>
+</div>
+</aside>
+</main>
+<script type="application/json" id="data">/*NOTES*/</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const colors = {decision:"#65f0d1",lesson:"#ff9983",fact:"#79b6ff",preference:"#c199ff"};
+const types = Object.keys(colors);
+const notes = JSON.parse($("data").textContent);
+const index = new Map(notes.map(n => [n.id,n]));
+const adjacent = new Map(notes.map(n => [n,new Set()]));
+const edges = [];
+for (const n of notes) {
+  for (const id of n.links) {
+    const target = index.get(id);
+    if (!target || n === target || adjacent.get(n).has(target)) continue;
+    edges.push([n,target]);
+    adjacent.get(n).add(target);
+    adjacent.get(target).add(n);
+  }
+}
+const popular = (a,b) => adjacent.get(b).size-adjacent.get(a).size || a.title.localeCompare(b.title);
+const groups = types.map(t => notes.filter(n => n.kind === t).sort(popular));
+const ordered = groups.flat();
+let selected = ordered[0], filter = "", copyTimer;
+const active = () => filter ? ordered.filter(n => n.kind === filter) : ordered;
+const dot = kind => {
+  const node = document.createElement("span");
+  node.className = "dot";
+  node.style.setProperty("--tint", colors[kind]);
+  return node;
+};
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for (const [name,value] of Object.entries(attrs)) el.setAttribute(name,value);
+  parent.append(el);
+  return el;
+}
+function plural(num, one, many) {
+  return num+" "+(num === 1 ? one : many);
+}
+function place(group, quadrant) {
+  // Start with well-separated landmarks, then fill a quarter ellipse.
+  const points = [[157,136],[76,226],[227,65],[67,65],[223,149],[143,246],[158,46],[53,159]];
+  const signX = quadrant % 2 ? 1 : -1;
+  const signY = quadrant < 2 ? -1 : 1;
+  const extra = Math.max(1,group.length-points.length);
+  group.forEach((n,i) => {
+    let p = points[i];
+    if (!p) {
+      const j = i-points.length;
+      const a = ((j+.5)*.61803398875%1)*Math.PI/2;
+      const r = Math.sqrt((j+.5)/extra);
+      p = [27+255*r*Math.cos(a),18+238*r*Math.sin(a)];
+    }
+    n.x = 420+signX*p[0];
+    n.y = 320+signY*p[1];
+  });
+}
+groups.forEach(place);
+
+function draw() {
+  for (const id of ["edges","nodes","labels"]) $(id).replaceChildren();
+  const visible = active();
+  const chosen = new Set(visible);
+  const count = edges.filter(([a,b]) => chosen.has(a) && chosen.has(b)).length;
+  $("counts").textContent = plural(visible.length,"memory","memories")+"  ·  "+plural(count,"link","links");
+  for (const b of $("legend").children) b.setAttribute("aria-pressed",String(b.dataset.kind === filter));
+  for (const [a,b] of edges) {
+    if (!chosen.has(a) || !chosen.has(b)) continue;
+    const near = a === selected || b === selected;
+    const cx = (a.x+b.x)/2+(a.y-b.y)*.14;
+    const cy = (a.y+b.y)/2+(b.x-a.x)*.14;
+    svg("path",{d:"M"+a.x+" "+a.y+" Q"+cx+" "+cy+" "+b.x+" "+b.y,fill:"none",
+      stroke:near ? colors[selected.kind] : "#bccfea",opacity:near ? .95 : .31,
+      "stroke-width":near ? 2.6 : 1.35},$("edges"));
+  }
+  const size = Math.min(9, Math.max(3.5, 58/Math.sqrt(notes.length || 1)));
+  for (const n of visible) {
+    const color = colors[n.kind], on = n === selected;
+    const g = svg("g",{transform:"translate("+n.x+" "+n.y+")",class:"node",role:"button",
+      tabindex:0,"aria-label":n.title,"aria-pressed":on},$("nodes"));
+    svg("title",{},g).textContent = n.title;
+    svg("circle",{r:size+10,fill:color,opacity:on ? .28 : .13},g);
+    if (on) svg("circle",{r:size+10,stroke:color,"stroke-width":1.8,fill:"none"},g);
+    svg("circle",{r:size+(on?3:0),fill:color,stroke:"#0a1320","stroke-width":3,class:"core"},g);
+    if (on) svg("circle",{r:4,fill:"#0a1820"},g);
+    g.addEventListener("click",() => { if (!dragged) choose(n); });
+    g.addEventListener("keydown",e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        choose(n);
+        $("nodes").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+      }
+    });
+  }
+  for (const group of groups) {
+    if (!group.length || !chosen.has(group[0])) continue;
+    const n = selected && selected.kind === group[0].kind ? selected : group[0];
+    const on = n === selected;
+    const title = n.title.length > 21 ? n.title.slice(0,20)+"…" : n.title;
+    const label = svg("g",{"font-family":"system-ui, sans-serif","font-size":17,
+      "font-weight":600,cursor:"pointer"},$("labels"));
+    const text = svg("text",{fill:on ? "#072328" : "#edf5ff","text-anchor":"middle",y:6},label);
+    text.textContent = title;
+    const width = text.getComputedTextLength();
+    if (width > 168) {
+      text.setAttribute("textLength",168);
+      text.setAttribute("lengthAdjust","spacingAndGlyphs");
+    }
+    const w = Math.min(width,168)+28;
+    const left = n.x<420;
+    const x = left ? w/2+12 : 828-w/2;
+    const y = n.y<320 ? 112 : 528;
+    label.setAttribute("transform","translate("+x+" "+y+")");
+    const bg = svg("rect",{x:-w/2,y:-20,width:w,height:40,rx:10,
+      fill:on ? colors[n.kind] : "#101d2e",stroke:colors[n.kind],"stroke-width":1.4},label);
+    label.prepend(bg);
+    const end = left ? w/2-10 : -w/2+10;
+    const line = svg("path",{d:"M"+(n.x-x)+" "+(n.y-y)+" L"+end+" 0",
+      stroke:colors[n.kind],"stroke-width":1.6},label);
+    label.prepend(line);
+    label.addEventListener("click",() => { if (!dragged) choose(n); });
+  }
+}
+
+function entry(n) {
+  const btn = document.createElement("button");
+  btn.className = "entry";
+  btn.append(dot(n.kind),document.createTextNode(n.title));
+  const icon = svg("svg",{class:"icon",viewBox:"0 0 24 24"},btn);
+  svg("use",{href:"#nextIcon"},icon);
+  btn.addEventListener("click",() => choose(n));
+  return btn;
+}
+function choose(n) {
+  if (!n) return;
+  if (zoom > 1) {
+    x = (420-n.x)*zoom;
+    y = (320-n.y)*zoom;
+    transform();
+  }
+  selected = n;
+  if (filter && n.kind !== filter) filter = "";
+  $("results").hidden = true;
+  $("search").value = "";
+  $("inspect").hidden = false;
+  $("kind").style.setProperty("--tint",colors[n.kind]);
+  $("kind").replaceChildren(dot(n.kind),document.createTextNode(n.kind));
+  const list = active();
+  $("position").textContent = (list.indexOf(n)+1)+" / "+list.length;
+  $("next").disabled = $("prev").disabled = list.length < 2;
+  for (const id of ["title","summary","detail","source"]) $(id).textContent = n[id];
+  $("source").hidden = !n.source;
+  $("source").textContent = "Source · "+n.source;
+  $("tags").replaceChildren();
+  for (const tag of n.tags) {
+    const btn = document.createElement("button");
+    btn.textContent = "#"+tag;
+    btn.onclick = () => { $("search").value = tag; $("search").focus(); search(); };
+    $("tags").append(btn);
+  }
+  $("fallback").hidden = true;
+  $("tokens").textContent = "~"+n.tokens+" tokens";
+  $("copyLabel").textContent = "Copy summary";
+  const links = Array.from(adjacent.get(n)).sort((a,b) => a.title.localeCompare(b.title));
+  $("degree").textContent = links.length;
+  $("links").replaceChildren(...links.map(entry));
+  if (!links.length) {
+    const msg = document.createElement("p");
+    msg.textContent = "Use [[note-id]] in a note to connect it here.";
+    $("links").append(msg);
+  }
+  document.querySelector("aside").scrollTop = 0;
+  draw();
+}
+
+function search() {
+  const words = $("search").value.trim().toLowerCase().split(/\s+/);
+  const matches = ordered.filter(n => {
+    const text = [n.title,n.summary,n.detail,n.kind,n.source,n.id,...n.tags].join(" ").toLowerCase();
+    return words.every(w => text.includes(w));
+  });
+  $("results").replaceChildren(...matches.map(entry));
+  if (!matches.length) {
+    const msg = document.createElement("p");
+    msg.textContent = "No matching memories.";
+    $("results").append(msg);
+  }
+  $("results").hidden = false;
+  $("results").scrollTop = 0;
+}
+$("search").onfocus = $("search").oninput = search;
+document.addEventListener("click",e => {
+  if (!e.target.closest(".search, #tags")) $("results").hidden = true;
+});
+document.addEventListener("focusin",e => {
+  if (!e.target.closest(".search")) $("results").hidden = true;
+});
+document.addEventListener("keydown",e => {
+  if (e.key === "Escape") { $("results").hidden = true; $("search").blur(); }
+  if (e.target === $("search")) {
+    if (e.key === "Enter" && !$("results").hidden) $("results").querySelector("button")?.click();
+    if (e.key === "ArrowDown") { e.preventDefault(); $("results").querySelector("button")?.focus(); }
+  } else if (e.key === "/" && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault(); $("search").focus();
+  }
+});
+for (const kind of ["",...types]) {
+  const btn = document.createElement("button");
+  btn.dataset.kind = kind;
+  btn.style.setProperty("--tint",colors[kind] || "#748da5");
+  if (kind) btn.append(dot(kind));
+  btn.append(document.createTextNode(kind ? kind[0].toUpperCase()+kind.slice(1)+"s" : "All"));
+  btn.disabled = !notes.some(n => !kind || n.kind === kind);
+  btn.onclick = () => {
+    filter = filter === kind ? "" : kind;
+    choose(active().includes(selected) ? selected : active()[0]);
+  };
+  $("legend").append(btn);
+}
+function step(delta) {
+  const list = active();
+  choose(list[(list.indexOf(selected)+delta+list.length)%list.length]);
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("copy").onclick = async () => {
+  const n = selected;
+  const line = "["+n.id+"] "+n.summary;
+  try {
+    await navigator.clipboard.writeText(line);
+    if (selected !== n) return;
+    $("copyLabel").textContent = "Copied";
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => $("copyLabel").textContent = "Copy summary",1500);
+  } catch {
+    $("fallback").hidden = false;
+    $("fallback").value = line;
+    $("fallback").select();
+  }
+};
+
+let zoom = 1, x = 0, y = 0, start, dragged = false;
+function transform() {
+  const bound = (zoom-1)*400;
+  x = Math.max(-bound,Math.min(bound,x));
+  y = Math.max(-bound,Math.min(bound,y));
+  $("world").setAttribute("transform","translate("+(x+420)+" "+(y+320)+") scale("+zoom+") translate(-420 -320)");
+  $("minus").disabled = zoom <= 1;
+  $("plus").disabled = zoom >= 4;
+}
+$("minus").onclick = () => { zoom = Math.max(1,zoom/1.3); transform(); };
+$("plus").onclick = () => { zoom = Math.min(4,zoom*1.3); transform(); };
+$("fit").onclick = () => { zoom = 1; transform(); };
+$("map").onpointerdown = e => {
+  dragged = false;
+  if (zoom === 1) return;
+  start = [e.clientX,e.clientY,x,y];
+  e.target.setPointerCapture(e.pointerId);
+};
+$("map").onpointermove = e => {
+  if (!start) return;
+  const scale = $("map").getScreenCTM().a;
+  const dx = e.clientX-start[0], dy = e.clientY-start[1];
+  if (Math.abs(dx)+Math.abs(dy)>4) dragged = true;
+  x = start[2]+dx/scale; y = start[3]+dy/scale; transform();
+};
+$("map").onpointerup = $("map").onpointercancel = () => { start = null; };
+$("export").onclick = () => {
+  const copy = $("map").cloneNode(true);
+  copy.querySelector("#world").removeAttribute("transform");
+  copy.setAttribute("width","1260");
+  copy.setAttribute("height","960");
+  const bg = svg("rect",{width:840,height:640,fill:"#090f1b"},copy);
+  copy.prepend(bg);
+  const file = new Blob([new XMLSerializer().serializeToString(copy)],{type:"image/svg+xml"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = "brainprint.svg";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href),5000);
+};
+transform();
+if (notes.length) choose(selected);
+else { $("empty").hidden = false; draw(); }
+</script>
+</body>
+</html>

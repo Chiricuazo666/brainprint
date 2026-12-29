@@ -1,0 +1,4 @@
+interface:
+  display_name: "Brainprint"
+  short_description: "Recall project notes and explore a visual brain map"
+  default_prompt: "Use $brainprint to recall the project decisions relevant to my task within a small context budget."
