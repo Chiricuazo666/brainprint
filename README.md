@@ -2,7 +2,7 @@
 
 **Brainprint gives your AI a project memory you can see and edit.** Save a decision once, connect it to the reason behind it, and recall the relevant summaries in a later session. You can inspect the whole graph while your agent reads just a few lines.
 
-[Download the interactive demo](https://github.com/Chiricuazo666/brainprint/raw/refs/heads/main/docs/demo.html) · [Install the skill](#install-the-skill) · [See the token counts](#what-goes-into-context)
+[Download the interactive demo](https://github.com/Chiricuazo666/brainprint/releases/download/v0.1.0/demo.html) · [Download the skill ZIP](https://github.com/Chiricuazo666/brainprint/releases/download/v0.1.0/brainprint.zip) · [Install](#install-the-skill) · [See the token counts](#what-goes-into-context)
 
 Open the downloaded HTML file in your browser. Try searching for **offline**, following the link from **Offline maps** to **Download checks**, and saving the graph as an SVG. The demo contains 24 fictional memories and 40 connections.
 
@@ -16,7 +16,7 @@ Ask Codex to install the [skill folder](skills/brainprint) with this prompt.
 Use $skill-installer to install https://github.com/Chiricuazo666/brainprint/tree/main/skills/brainprint
 ```
 
-Alternatively, clone this repo and copy the entire `skills/brainprint` folder into `.agents/skills/` in your project. See the [Codex skill guide](https://developers.openai.com/codex/skills/) for other installation locations. Agents with shell access can also use the Python commands directly.
+For a manual install, extract [brainprint.zip](https://github.com/Chiricuazo666/brainprint/releases/download/v0.1.0/brainprint.zip) into `.agents/skills/` in your project. You should see `.agents/skills/brainprint/SKILL.md`. See the [Codex skill guide](https://developers.openai.com/codex/skills/) for other installation locations. Agents with shell access can also use the Python commands directly.
 
 ### Give it a memory
 
